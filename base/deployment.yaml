@@ -105,6 +105,14 @@ spec:
           args:
             - --http=:8080
             - --wiki-root=/data/wiki
+          env:
+            # wiki_import's tg-import webhook requires this header token
+            # (dvystrcil/homelab#2406); see n8n-import-secret.yaml.
+            - name: N8N_TG_IMPORT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: wiki-mcp-secrets
+                  key: N8N_TG_IMPORT_TOKEN
           ports:
             - name: http
               containerPort: 8080
