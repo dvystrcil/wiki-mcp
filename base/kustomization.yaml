@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - harbor-pull-secret.yaml
   - github-app-secret.yaml
+  - n8n-import-secret.yaml
   - pvc.yaml
   - git-sync-script.yaml
   - deployment.yaml
