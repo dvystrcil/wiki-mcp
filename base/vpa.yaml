@@ -13,5 +13,28 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: wiki-mcp
+  # homelab#2746 wave 2 of the InPlaceOrRecreate rollout
+  # (homelab architecture/vpa-in-place-resize.md). The VPA resizes this pod
+  # in place, inside the bounds below, with no PR and no restart.
   updatePolicy:
-    updateMode: "Off"
+    updateMode: InPlaceOrRecreate
+    # One replica: the updater's default --min-replicas=2 skips it silently.
+    minReplicas: 1
+  resourcePolicy:
+    containerPolicies:
+      - containerName: wiki-mcp
+        # The memory limit stays as written: it protects the node.
+        controlledValues: RequestsOnly
+        # 7d peak 9Mi x 1.15 (2026-12-16, max over every pod): never below what it used.
+        minAllowed: {memory: 11Mi}
+        # The edge of the automation's authority. Held here 2 days =
+        # VpaRecommendationCapped: raise it here, or find the leak.
+        maxAllowed: {cpu: 250m, memory: 120Mi}
+      - containerName: git-sync
+        # The memory limit stays as written: it protects the node.
+        controlledValues: RequestsOnly
+        # 7d peak 64Mi x 1.15 (2026-12-16, max over every pod): never below what it used.
+        minAllowed: {memory: 73Mi}
+        # The edge of the automation's authority. Held here 2 days =
+        # VpaRecommendationCapped: raise it here, or find the leak.
+        maxAllowed: {cpu: 250m, memory: 168Mi}
