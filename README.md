@@ -73,7 +73,12 @@ also pushes, so the App must grant **Contents: Read and write** on
 push). Scope stays one repo — narrower than the broad write-capable CICD
 App, whose key is deliberately kept out of long-running pods.
 
-The JWT-signing path is covered offline by `tests/test-get-token-jwt.sh`.
+The JWT goes to `curl` on stdin. The installation token goes to `git`
+through a credential helper that reads it from the environment. Neither is
+ever in a command line or in `.git/config`.
+
+The JWT-signing path is covered offline by `tests/test-get-token-jwt.sh`,
+and the rule about command lines by `tests/test-no-token-in-args.sh`.
 
 ## License
 
